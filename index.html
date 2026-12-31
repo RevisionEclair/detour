@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Détour">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icones/180.png">
+<link rel="icon" href="icones/192.png">
+<title>Détour</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-vue="explorer">
+<div id="carte" role="application" aria-label="Carte"></div>
+<main id="panneau">
+
+<section id="v-explorer">
+  <div id="installer" hidden><p><b>Installe Détour sur ton téléphone.</b> <span id="ins-txt"></span></p><button type="button" id="ins-fermer">Plus tard</button></div>
+  <header class="jaune">
+    <h1>Où tu vas aujourd'hui&nbsp;?</h1>
+    <div class="deux" role="group" aria-label="Sport"><button type="button" data-sport="velo">Vélo</button><button type="button" data-sport="course">Course</button></div>
+    <button type="button" class="champ" data-cherche="depart"><span>Départ</span><b class="nom-depart"></b></button>
+    <button type="button" class="lien" id="def-maison" data-cherche="maison" hidden>Enregistrer mon départ habituel</button>
+    <a class="gros noir" href="#creer">Créer ma boucle</a>
+  </header>
+  <h2>Depuis ton départ</h2>
+  <div class="affiches" id="aff-ici"></div>
+  <h2>Ça vaut le déplacement</h2>
+  <div class="affiches" id="aff-loin"></div>
+</section>
+
+<section id="v-creer">
+  <header class="jaune">
+    <div class="deux" role="group" aria-label="Sport"><button type="button" data-sport="velo">Vélo</button><button type="button" data-sport="course">Course</button></div>
+    <div class="ligne"><output class="geant" id="km-val" for="km"></output><span class="droite" id="km-duree"></span></div>
+    <label class="cache" for="km">Distance</label><input type="range" id="km">
+  </header>
+  <div class="corps">
+    <button type="button" class="champ" data-cherche="depart"><span>Départ et arrivée</span><b class="nom-depart"></b></button>
+    <div><button type="button" class="champ" data-cherche="via"><span>Passer par</span><b>Ajouter un lieu</b></button><div id="vias" class="puces"></div></div>
+    <div><div class="ligne"><label for="sol">Type de sol</label><output id="sol-val" for="sol"></output></div><input type="range" id="sol" min="0" max="4"></div>
+    <div><div class="ligne"><label for="relief">Relief</label><output id="relief-val" for="relief"></output></div><input type="range" id="relief" min="0" max="2"></div>
+    <fieldset><legend>Ce qui compte pour toi</legend><div class="puces" id="envies"></div></fieldset>
+    <div class="paire"><label for="vent">Le vent vient<select id="vent"><option value="">Je m'en fiche</option><option value="0">du nord</option><option value="45">du nord-est</option><option value="90">de l'est</option><option value="135">du sud-est</option><option value="180">du sud</option><option value="225">du sud-ouest</option><option value="270">de l'ouest</option><option value="315">du nord-ouest</option></select></label>
+    <label for="allure"><span id="allure-nom"></span><input type="text" id="allure" inputmode="decimal" autocomplete="off"></label></div>
+    <a class="lien" href="#tracer">Je préfère tracer à la main</a>
+  </div>
+  <div class="bas"><button type="button" class="gros rouge" id="trouver">Trouver trois boucles</button></div>
+</section>
+
+<section id="v-resultats">
+  <div class="tete"><a class="retour" href="#creer" aria-label="Retour aux réglages"></a><h1 id="res-titre"></h1></div>
+  <p class="note" id="res-note"></p>
+  <div id="res-liste" role="listbox" aria-label="Boucles proposées"></div>
+  <div class="bas cote"><button type="button" class="gros clair" id="autres">Trois autres</button><button type="button" class="gros rouge" id="voir">Voir cette boucle</button></div>
+</section>
+
+<section id="v-boucle">
+  <div class="tete"><button type="button" class="retour" id="b-retour" aria-label="Retour"></button><label class="cache" for="b-nom">Nom de la boucle</label><input type="text" id="b-nom" maxlength="60" autocomplete="off"></div>
+  <div class="trois"><div><b id="b-km"></b><span>kilomètres</span></div><div><b id="b-duree"></b><span id="b-allure"></span></div><div><b id="b-up"></b><span>de montée</span></div></div>
+  <div id="profil"></div>
+  <div id="voies"></div>
+  <p class="note" id="b-par"></p>
+  <div class="puces" id="pois"></div>
+  <div class="bas"><button type="button" class="gros rouge" id="coros">Envoyer sur ma Coros</button>
+  <div class="tri"><button type="button" class="gros clair" id="inverser">Inverser</button><button type="button" class="gros clair" id="garder">Garder</button><button type="button" class="gros clair" id="suivre">Suivre</button></div>
+  <p class="note" id="b-etat" role="status"></p></div>
+</section>
+
+<section id="v-tracer">
+  <div class="tete"><a class="retour" href="#creer" aria-label="Retour aux réglages"></a><h1>Trace ta route</h1></div>
+  <div class="deux" role="group" aria-label="Sport"><button type="button" data-sport="velo">Vélo</button><button type="button" data-sport="course">Course</button></div>
+  <div class="trois"><div><b id="t-km">0</b><span>kilomètres</span></div><div><b id="t-duree">0 min</b><span id="t-allure"></span></div><div><b id="t-up">0 m</b><span>de montée</span></div></div>
+  <p class="note" id="t-note" role="status">Touche la carte pour poser tes points. Le tracé suit les vraies routes.</p>
+  <div class="bas"><div class="tri"><button type="button" class="gros clair" id="t-annuler">Annuler</button><button type="button" class="gros clair" id="t-boucler">Boucler</button><button type="button" class="gros clair" id="t-effacer">Effacer</button></div><button type="button" class="gros rouge" id="t-finir">Terminer</button></div>
+</section>
+
+<section id="v-placer">
+  <h1>Touche la carte</h1><p class="note">Là où tu veux placer ce point.</p>
+  <div class="bas"><button type="button" class="gros clair" id="p-annuler">Annuler</button></div>
+</section>
+
+<section id="v-guide">
+  <div class="tete"><h1 id="g-titre"></h1></div>
+  <div class="trois"><div><b id="g-reste"></b><span>km restants</span></div><div><b id="g-fait"></b><span>km faits</span></div><div><b id="g-vit"></b><span id="g-unite"></span></div></div>
+  <p class="etat" id="g-etat" role="status"></p>
+  <p class="note">Garde l'écran allumé : le suivi s'arrête si tu verrouilles le téléphone.</p>
+  <div class="bas cote"><button type="button" class="gros clair" id="g-centre">Recentrer</button><button type="button" class="gros rouge" id="g-fin">Arrêter le suivi</button></div>
+</section>
+
+<section id="v-mes">
+  <header class="jaune"><h1>Mes boucles</h1></header>
+  <div id="mes-liste"></div>
+  <div class="hors"><h2>Carte hors connexion</h2><p id="hors-txt"></p><button type="button" class="gros clair" id="hors-btn">Télécharger la carte (24 Mo)</button></div>
+</section>
+</main>
+<nav id="nav"><a href="#explorer">Explorer</a><a href="#creer">Créer</a><a href="#mes">Mes boucles</a></nav>
+</div>
+
+<dialog id="cherche" aria-labelledby="ch-titre">
+  <div class="tete"><h2 id="ch-titre"></h2><button type="button" class="fermer" id="ch-fermer">Fermer</button></div>
+  <label class="cache" for="ch-mot">Rue, ville ou lieu</label><input type="search" id="ch-mot" placeholder="Rue, ville ou lieu" autocomplete="off">
+  <div id="ch-liste"></div>
+  <div class="ch-bas"><button type="button" class="gros clair" id="ch-ici">Ma position</button><button type="button" class="gros clair" id="ch-carte">Choisir sur la carte</button></div>
+  <p class="note" id="ch-err" role="alert"></p>
+</dialog>
+
+
+<script src="lib/leaflet.js"></script>
+<script src="moteur.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
