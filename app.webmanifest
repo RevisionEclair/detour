@@ -1,14 +1,14 @@
 {
  "name": "Détour",
  "short_name": "Détour",
- "description": "Des boucles à vélo et en course autour de Rezé.",
+ "description": "Des parcours à vélo et en course autour de Rezé.",
  "lang": "fr",
  "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#f6d143",
+ "background_color": "#ffffff",
  "theme_color": "#ffffff",
  "icons": [
   {

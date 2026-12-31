@@ -19,51 +19,55 @@
 <body>
 <div id="app" data-vue="explorer">
 <div id="carte" role="application" aria-label="Carte"></div>
+<div id="dessus"><button type="button" id="barre-ch" data-cherche="libre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Chercher un magasin, une rue, un lieu</button><div id="filtres" role="group" aria-label="Montrer sur la carte"></div></div>
 <main id="panneau">
 
 <section id="v-explorer">
   <div id="installer" hidden><p><b>Installe Détour sur ton téléphone.</b> <span id="ins-txt"></span></p><button type="button" id="ins-fermer">Plus tard</button></div>
-  <header class="jaune">
-    <h1>Où tu vas aujourd'hui&nbsp;?</h1>
-    <div class="deux" role="group" aria-label="Sport"><button type="button" data-sport="velo">Vélo</button><button type="button" data-sport="course">Course</button></div>
-    <button type="button" class="champ" data-cherche="depart"><span>Départ</span><b class="nom-depart"></b></button>
-    <button type="button" class="lien" id="def-maison" data-cherche="maison" hidden>Enregistrer mon départ habituel</button>
-    <a class="gros noir" href="#creer">Créer ma boucle</a>
-  </header>
-  <h2>Depuis ton départ</h2>
+  <div class="entete"><div class="deux sports" role="group" aria-label="Sport"><button type="button" data-sport="velo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M9 10l4 6H6M15 8l1-3h2"/></svg>Vélo</button><button type="button" data-sport="course"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4.500" r="1.800"/><path d="M7 9l4-2 3 2-3 5 4 3v5M11 14l-2 4H5M14 9l2 3h3"/></svg>Course</button></div><a class="gros rouge" href="#creer">Planifier un parcours</a>
+  <button type="button" class="lien" id="def-maison" data-cherche="maison" hidden>Enregistrer mon départ habituel</button></div>
+  <h2>Boucles depuis <span class="nom-depart"></span></h2>
   <div class="affiches" id="aff-ici"></div>
   <h2>Ça vaut le déplacement</h2>
   <div class="affiches" id="aff-loin"></div>
 </section>
 
+<section id="v-lieu">
+  <div class="tete"><button type="button" class="retour" id="l-retour" aria-label="Retour"></button><span id="l-past"></span><div class="l-txt"><h1 id="l-nom"></h1><p id="l-sous"></p></div></div>
+  <p class="note" id="l-dist"></p>
+  <div class="bas"><button type="button" class="gros rouge" id="l-aller">Y aller</button><div class="tri"><button type="button" class="gros clair" id="l-partir">Partir d'ici</button><button type="button" class="gros clair" id="l-boucle">Boucle par ici</button><button type="button" class="gros clair" id="l-via">Ajouter une étape</button></div></div>
+</section>
+
 <section id="v-creer">
-  <header class="jaune">
-    <div class="deux" role="group" aria-label="Sport"><button type="button" data-sport="velo">Vélo</button><button type="button" data-sport="course">Course</button></div>
-    <div class="ligne"><output class="geant" id="km-val" for="km"></output><span class="droite" id="km-duree"></span></div>
-    <label class="cache" for="km">Distance</label><input type="range" id="km">
-  </header>
+  <div class="entete">
+    <div class="deux" role="group" aria-label="Type de parcours"><button type="button" data-mode="boucle">Boucle</button><button type="button" data-mode="ab">D'un point à l'autre</button></div>
+    <div class="etapes-cadre"><ol id="etapes"></ol><button type="button" id="echanger" aria-label="Inverser départ et arrivée"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button></div>
+    <button type="button" class="plus" id="plus-via"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Passer par un lieu</button>
+  </div>
   <div class="corps">
-    <button type="button" class="champ" data-cherche="depart"><span>Départ et arrivée</span><b class="nom-depart"></b></button>
-    <div><button type="button" class="champ" data-cherche="via"><span>Passer par</span><b>Ajouter un lieu</b></button><div id="vias" class="puces"></div></div>
+    <div class="deux sports" role="group" aria-label="Sport"><button type="button" data-sport="velo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M9 10l4 6H6M15 8l1-3h2"/></svg>Vélo</button><button type="button" data-sport="course"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4.500" r="1.800"/><path d="M7 9l4-2 3 2-3 5 4 3v5M11 14l-2 4H5M14 9l2 3h3"/></svg>Course</button></div>
+    <div><div class="ligne"><output class="geant" id="km-val" for="km"></output><span class="droite" id="km-duree"></span></div>
+    <label class="cache" for="km">Distance</label><input type="range" id="km"><p class="aide" id="km-aide"></p></div>
+    <details id="prefs"><summary><b>Préférences</b><span id="pref-res"></span></summary><div class="dedans">
     <div><div class="ligne"><label for="sol">Type de sol</label><output id="sol-val" for="sol"></output></div><input type="range" id="sol" min="0" max="4"></div>
     <div><div class="ligne"><label for="relief">Relief</label><output id="relief-val" for="relief"></output></div><input type="range" id="relief" min="0" max="2"></div>
     <fieldset><legend>Ce qui compte pour toi</legend><div class="puces" id="envies"></div></fieldset>
     <div class="paire"><label for="vent">Le vent vient<select id="vent"><option value="">Je m'en fiche</option><option value="0">du nord</option><option value="45">du nord-est</option><option value="90">de l'est</option><option value="135">du sud-est</option><option value="180">du sud</option><option value="225">du sud-ouest</option><option value="270">de l'ouest</option><option value="315">du nord-ouest</option></select></label>
-    <label for="allure"><span id="allure-nom"></span><input type="text" id="allure" inputmode="decimal" autocomplete="off"></label></div>
-    <a class="lien" href="#tracer">Je préfère tracer à la main</a>
+    <label for="allure"><span id="allure-nom"></span><input type="text" id="allure" inputmode="decimal" autocomplete="off"></label></div></div></details>
+    <a class="lien" href="#tracer">Tracer moi-même, point par point</a>
   </div>
-  <div class="bas"><button type="button" class="gros rouge" id="trouver">Trouver trois boucles</button></div>
+  <div class="bas"><p class="note" id="creer-err" role="alert"></p><button type="button" class="gros rouge" id="trouver"></button></div>
 </section>
 
 <section id="v-resultats">
   <div class="tete"><a class="retour" href="#creer" aria-label="Retour aux réglages"></a><h1 id="res-titre"></h1></div>
   <p class="note" id="res-note"></p>
-  <div id="res-liste" role="listbox" aria-label="Boucles proposées"></div>
+  <div id="res-liste" role="listbox" aria-label="Parcours proposés"></div>
   <div class="bas cote"><button type="button" class="gros clair" id="autres">Trois autres</button><button type="button" class="gros rouge" id="voir">Voir cette boucle</button></div>
 </section>
 
 <section id="v-boucle">
-  <div class="tete"><button type="button" class="retour" id="b-retour" aria-label="Retour"></button><label class="cache" for="b-nom">Nom de la boucle</label><input type="text" id="b-nom" maxlength="60" autocomplete="off"></div>
+  <div class="tete"><button type="button" class="retour" id="b-retour" aria-label="Retour"></button><label class="cache" for="b-nom">Nom du parcours</label><input type="text" id="b-nom" maxlength="60" autocomplete="off"></div>
   <div class="trois"><div><b id="b-km"></b><span>kilomètres</span></div><div><b id="b-duree"></b><span id="b-allure"></span></div><div><b id="b-up"></b><span>de montée</span></div></div>
   <div id="profil"></div>
   <div id="voies"></div>
@@ -96,20 +100,21 @@
 </section>
 
 <section id="v-mes">
-  <header class="jaune"><h1>Mes boucles</h1></header>
+  <div class="entete"><h1>Mes parcours</h1></div>
   <div id="mes-liste"></div>
   <div class="hors"><h2>Carte hors connexion</h2><p id="hors-txt"></p><button type="button" class="gros clair" id="hors-btn">Télécharger la carte (24 Mo)</button></div>
 </section>
 </main>
-<nav id="nav"><a href="#explorer">Explorer</a><a href="#creer">Créer</a><a href="#mes">Mes boucles</a></nav>
+<nav id="nav"><a href="#explorer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>Explorer</a><a href="#creer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.500"/><circle cx="18" cy="5" r="2.500"/><path d="M8.500 19H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.500"/></svg>Planifier</a><a href="#mes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>Mes parcours</a></nav>
 </div>
 
 <dialog id="cherche" aria-labelledby="ch-titre">
   <div class="tete"><h2 id="ch-titre"></h2><button type="button" class="fermer" id="ch-fermer">Fermer</button></div>
-  <label class="cache" for="ch-mot">Rue, ville ou lieu</label><input type="search" id="ch-mot" placeholder="Rue, ville ou lieu" autocomplete="off">
+  <label class="cache" for="ch-mot">Magasin, rue, ville ou lieu</label><input type="search" id="ch-mot" placeholder="Intersport, gare, 12 rue de…" autocomplete="off" autocorrect="off" enterkeyhint="search">
+  <div id="ch-cats" role="group" aria-label="Types de lieux"></div>
+  <p class="note" id="ch-err" role="status"></p>
   <div id="ch-liste"></div>
-  <div class="ch-bas"><button type="button" class="gros clair" id="ch-ici">Ma position</button><button type="button" class="gros clair" id="ch-carte">Choisir sur la carte</button></div>
-  <p class="note" id="ch-err" role="alert"></p>
+  <div class="ch-bas"><button type="button" class="gros clair" id="ch-carte">Choisir sur la carte</button></div>
 </dialog>
 
 

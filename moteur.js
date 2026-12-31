@@ -142,13 +142,16 @@ class Reseau {
   boucles(o, avance) {
     this.preparer(o); const m = metre(o.y), D = o.km * 1000, dep = this.accrocher(o.x, o.y, 1500); if (dep < 0) return { erreur: 'depart' };
     const x0 = this.nx[dep], y0 = this.ny[dep], via = (o.via || []).map(v => this.accrocher(v.x, v.y, 2500)); if (via.includes(-1)) return { erreur: 'via' };
+    const fin = o.fin ? this.accrocher(o.fin.x, o.fin.y, 1500) : dep; if (fin < 0) return { erreur: 'fin' }; const xf = this.nx[fin], yf = this.ny[fin], dAB = Math.hypot(xf - x0, yf - y0) * m, tol = o.fin ? .16 : via.length ? 1.5 : .22;
     const nd = D > 70000 ? 12 : 18, cands = [], alea = o.graine || 0; let vent = null; if (o.vent != null && o.vent !== '') { const a = o.vent * Math.PI / 180; vent = [Math.sin(a), -Math.cos(a)]; }
     for (let q = 0; q < nd; q++) {
-      if (avance) avance(q / nd); const th = (q + (alea * .37) % 1) * 2 * Math.PI / nd; let r = D / (2 * Math.PI * 1.27) / m, best = null;
+      if (avance) avance(q / nd); const th = (q + (alea * .37) % 1) * 2 * Math.PI / nd; let r = (o.fin ? Math.max(300, (D / 1.27 - dAB) / 2.6) : D / (2 * Math.PI * 1.27)) / m, best = null;
       const sens = (q + alea) % 2 ? 1 : -1, qd = (q + alea) % 3 ? 3 : 2;
       for (let it = 0; it < 4; it++) {
         let pts = [dep], bad = false;
-        if (via.length) {
+        if (o.fin) { // d'un point à un autre : on s'écarte du même côté au départ et à l'arrivée
+          const e = sens * (q % 3 ? .75 : .3), l = [[x0, y0, th - e], [xf, yf, th + e]].map(([a, b, t]) => this.accrocher(Math.round(a + r * Math.cos(t)), Math.round(b + r * Math.sin(t)), Math.max(600, r * m * .4), true)); if (l.includes(-1)) { bad = true; } else pts.push(l[0], ...via, l[1]);
+        } else if (via.length) {
           const l = [x0, y0], v = via[via.length - 1], mx = (l[0] + this.nx[v]) / 2, my = (l[1] + this.ny[v]) / 2;
           const w = r > 250 / m ? this.accrocher(Math.round(mx + r * 1.3 * Math.cos(th)), Math.round(my + r * 1.3 * Math.sin(th)), Math.max(700, r * m * .4), true) : -1;
           pts.push(...via); if (w >= 0) { q % 2 ? pts.push(w) : pts.splice(1, 0, w); }
@@ -156,17 +159,17 @@ class Reseau {
           const cx = x0 + r * Math.cos(th), cy = y0 + r * Math.sin(th);
           for (let i = 1; i <= qd; i++) { const a = th + Math.PI + sens * i * 2 * Math.PI / (qd + 1), n = this.accrocher(Math.round(cx + r * Math.cos(a)), Math.round(cy + r * Math.sin(a)), Math.max(500, r * m * .35), true); if (n < 0) { bad = true; break; } pts.push(n); }
         }
-        if (bad) break; pts.push(dep); const es = this.enchainer(pts, true); if (!es || !es.length) break; const M = this.mesurer(dep, es); const ec = Math.abs(M.L - D) / D;
-        if (!best || ec < best.ec) { best = M; best.ec = ec; best.es = es; } if (ec < .045) break; r *= Math.min(1.7, Math.max(.45, Math.pow(D / M.L, via.length ? 1.6 : .95)));
+        if (bad) break; pts.push(fin); const es = this.enchainer(pts, true); if (!es || !es.length) break; const M = this.mesurer(dep, es); const ec = Math.abs(M.L - D) / D;
+        if (!best || ec < best.ec) { best = M; best.ec = ec; best.es = es; } if (ec < .045) break; r *= Math.min(1.7, Math.max(.45, Math.pow(D / M.L, o.fin ? 1.5 : via.length ? 1.6 : .95)));
       }
-      if (!best || best.ec > (via.length ? 1.5 : .22)) continue; best.se = this.serre(dep, best.es); let sc = best.ec * 5 + best.dbl * 3 + best.se * 5 + best.k * .9 + (o.sport === 'velo' ? best.urb * 1.2 : 0) + best.up / best.L * [40, 8, -45][o.relief]; if (o.eau) sc -= best.eau * 1.2; if (o.foret) sc -= best.bois * 1.2;
+      if (!best || best.ec > tol) continue; best.se = this.serre(dep, best.es); let sc = best.ec * 5 + best.dbl * 3 + best.se * 5 + best.k * .9 + (o.sport === 'velo' ? best.urb * 1.2 : 0) + best.up / best.L * [40, 8, -45][o.relief]; if (o.eau) sc -= best.eau * 1.2; if (o.foret) sc -= best.bois * 1.2;
       if (vent) { // face au vent d'abord : on compare la direction du premier et du dernier tiers
         const t = this.tracer(dep, best.es), n = t.p.length / 3, P = i => [t.p[3 * i], t.p[3 * i + 1]], a = P(0), b = P(Math.floor(n / 2)), dx = b[0] - a[0], dy = b[1] - a[1], h = Math.hypot(dx, dy) || 1; sc -= (dx * vent[0] + dy * vent[1]) / h * .7;
       }
       cands.push({ ...best, sc });
     }
     // Terrain étroit (île, bord de mer) : on part des lieux réellement atteignables plutôt que d'un cercle.
-    if (cands.length < 3 && !via.length) {
+    if (cands.length < 3 && !via.length && !o.fin) {
       const ch = this.champ(dep), pr = [], lo = []; let g = 1234567 + alea * 7919; const al = () => (g = (g * 1103515245 + 12345) % 2147483648) / 2147483648;
       for (let i = 0; i < this.N; i++) { if (this.ok[i] < 2 || this.dg[i + 1] - this.dg[i] < 3) continue; const c = ch[i]; if (c > D * .2 && c < D * .36) pr.push(i); if (c > D * .3 && c < D * .52) lo.push(i); }
       for (let q = 0; q < 60 && pr.length && lo.length; q++) {
@@ -179,7 +182,7 @@ class Reseau {
     for (const lim of [.45, .7, .92]) for (const c of cands) { if (res.length >= (o.combien || 3) || res.includes(c)) continue; if (res.every(r => { let k = 0; for (const e of c.set.keys()) if (r.set.has(e)) k += this.L[e]; return k / Math.min(c.L, r.L) < lim; })) res.push(c); }
     return { boucles: res.map(c => this.tracer(dep, c.es)) };
   }
-  relier(o) { this.preparer(o); const pts = o.pts.map(p => this.accrocher(p.x, p.y, 500)); if (pts.includes(-1)) return { erreur: 'hors' }; if (pts.length < 2) return { p: [this.nx[pts[0]], this.ny[pts[0]], 0] }; const es = this.enchainer(pts, false); return es && es.length ? { trace: this.tracer(pts[0], es) } : { erreur: 'rien' }; }
+  relier(o) { this.preparer(o); const pts = o.pts.map(p => this.accrocher(p.x, p.y, o.large || 500)); if (pts.includes(-1)) return { erreur: 'hors' }; if (pts.length < 2) return { p: [this.nx[pts[0]], this.ny[pts[0]], 0] }; const es = this.enchainer(pts, false); return es && es.length ? { trace: this.tracer(pts[0], es) } : { erreur: 'rien' }; }
 }
 
 // Distance, montée (relief lissé, bosses de moins de 3 m ignorées), profil, répartition des voies.
